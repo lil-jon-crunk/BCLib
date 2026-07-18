@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
@@ -21,12 +21,15 @@ public abstract class RecipeManagerMixin {
     @Shadow
     private RecipeMap recipes;
 
-    @Inject(method = "apply(Lnet/minecraft/world/item/crafting/RecipeMap;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-            at = @At("HEAD"))
-    public void bcl_interceptApply(
-            RecipeMap recipeMap, ResourceManager resourceManager, ProfilerFiller profilerFiller, CallbackInfo ci
+    @ModifyVariable(
+            method = "apply(Lnet/minecraft/world/item/crafting/RecipeMap;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+            at = @At("HEAD"),
+            argsOnly = true
+    )
+    private RecipeMap bcl_interceptApply(
+            RecipeMap recipeMap, ResourceManager resourceManager, ProfilerFiller profilerFiller
     ) {
-        this.recipes = BCLRecipeManager.removeDisabledRecipes(resourceManager, recipeMap);
+        return BCLRecipeManager.removeDisabledRecipes(resourceManager, recipeMap);
     }
 
 

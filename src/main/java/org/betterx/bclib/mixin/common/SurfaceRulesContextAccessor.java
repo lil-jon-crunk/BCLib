@@ -10,8 +10,6 @@ import net.minecraft.world.level.levelgen.SurfaceRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.function.Supplier;
-
 @Mixin(SurfaceRules.Context.class)
 public interface SurfaceRulesContextAccessor {
     @Accessor("blockX")
@@ -27,7 +25,7 @@ public interface SurfaceRulesContextAccessor {
     int getSurfaceDepth();
 
     @Accessor("biome")
-    Supplier<Holder<Biome>> getBiome();
+    Holder<Biome> getBiome();
 
     @Accessor("chunk")
     ChunkAccess getChunk();

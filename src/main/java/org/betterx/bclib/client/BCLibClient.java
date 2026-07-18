@@ -32,7 +32,6 @@ public class BCLibClient implements ClientModInitializer {
         PostInitAPI.postInit(true);
         ModelLoadingPlugin.register(BCLibClient::onInitializeModelLoader);
 
-        AtlasSetManager.addSource(AtlasSetManager.VANILLA_BLOCKS, new DirectoryLister("entity/chest", "entity/chest/"));
         AtlasSetManager.addSource(AtlasSetManager.VANILLA_BLOCKS, new DirectoryLister("blocks", "blocks/"));
     }
 

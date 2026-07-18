@@ -20,6 +20,7 @@ import org.betterx.wover.state.api.WorldConfig;
 import org.betterx.wover.ui.api.VersionChecker;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 
 import net.fabricmc.api.EnvType;
@@ -61,8 +62,8 @@ public class BCLib implements ModInitializer {
         // Water Bottles are potions and vanilla does not give them a crafting-remainder item
         // (the empty bottle) - fix that once here, no need to wait for other mods to load.
         if (((ItemAccessor) Items.POTION).bcl_craftingRemainingItem() == null
-                || ((ItemAccessor) Items.POTION).bcl_craftingRemainingItem() == Items.AIR) {
-            ((ItemAccessor) Items.POTION).bcl_setCraftingRemainingItem(Items.GLASS_BOTTLE);
+                || ((ItemAccessor) Items.POTION).bcl_craftingRemainingItem().is(Items.AIR)) {
+            ((ItemAccessor) Items.POTION).bcl_setCraftingRemainingItem(new ItemStackTemplate(Items.GLASS_BOTTLE));
         }
 
         if (isDatagen()) {

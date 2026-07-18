@@ -88,7 +88,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu implements AnvilSc
         }
     }
 
-    @Inject(method = "method_24922", at = @At(value = "HEAD"), cancellable = true)
+    @Inject(method = "lambda$onTake$0", at = @At(value = "HEAD"), cancellable = true)
     private static void bcl_onDamageAnvil(Player player, Level level, BlockPos blockPos, CallbackInfo ci) {
         BlockState blockState = level.getBlockState(blockPos);
         if (!player.getAbilities().instabuild

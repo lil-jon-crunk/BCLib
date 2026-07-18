@@ -24,20 +24,20 @@ dependencies {
 }
 ```
 
-You should also add a dependency to `fabirc.mod.json`. BCLib uses Semantic versioning, so adding the dependcy as follows
+You should also add a dependency to `fabric.mod.json`. BCLib uses semantic versioning, so adding the dependency as follows
 should respect that and ensure that your mod is not loaded with an incompatible version of BCLib:
 
 ```
 "depends": {
   ...
-  "bclib": "2.0.x"
+  "bclib": "26.2.x"
 },
 "breaks": {
-  "bclib": "<2.0.6"
+  "bclib": "<26.2.0"
 }
 ```
 
-In this example `2.0.6` is the BCLIb Version you are building against.
+In this example `26.2.0` is the BCLib version you are building against.
 
 ## Features:
 

@@ -4,7 +4,6 @@ import org.betterx.bclib.client.BCLibClient;
 
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,12 +17,12 @@ import java.util.concurrent.Executor;
 public class ModelManagerMixin {
     @Inject(method = "reload", at = @At(value = "HEAD"))
     private void bclib_loadCustomModels(
-            PreparableReloadListener.PreparationBarrier preparationBarrier,
-            ResourceManager resourceManager,
+            PreparableReloadListener.SharedState sharedState,
             Executor executor,
+            PreparableReloadListener.PreparationBarrier preparationBarrier,
             Executor executor2,
             CallbackInfoReturnable<CompletableFuture<Void>> cir
     ) {
-        BCLibClient.lazyModelbakery().loadCustomModels(resourceManager);
+        BCLibClient.lazyModelbakery().loadCustomModels(sharedState.resourceManager());
     }
 }
