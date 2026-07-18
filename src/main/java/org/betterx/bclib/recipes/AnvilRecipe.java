@@ -22,7 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,12 +42,12 @@ import org.jetbrains.annotations.VisibleForTesting;
 public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookCategory {
     public final static String GROUP = "smithing";
     public final static RecipeType<AnvilRecipe> TYPE = BCLRecipeManager.registerType(BCLib.MOD_ID, GROUP);
-    public final static Serializer SERIALIZER = BCLRecipeManager.registerSerializer(
+    public final static RecipeSerializer<AnvilRecipe> SERIALIZER = BCLRecipeManager.registerSerializer(
             BCLib.MOD_ID,
             GROUP,
-            new Serializer()
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC)
     );
-    public final static ResourceLocation ID = BCLib.makeID(GROUP);
+    public final static Identifier ID = BCLib.makeID(GROUP);
     public static final RecipeBookCategory ANVIL_CATEGORY = BCLRecipeManager.registerCategory(BCLib.C.mk("anvil"));
 
 
@@ -81,7 +81,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
 
     }
 
-    static Builder create(ResourceLocation id, ItemLike output) {
+    static Builder create(Identifier id, ItemLike output) {
         return new BuilderImpl(id, output);
     }
 
@@ -96,7 +96,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
     }
 
     @Override
-    public @NotNull ItemStack assemble(AnvilRecipeInput recipeInput, HolderLookup.Provider provider) {
+    public @NotNull ItemStack assemble(AnvilRecipeInput recipeInput) {
         return this.output.copy();
     }
 
@@ -139,7 +139,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
                 return ItemStack.EMPTY;
             }
         }
-        return this.assemble(craftingInventory, player.registryAccess());
+        return this.assemble(craftingInventory);
     }
 
     public boolean checkHammerDurability(AnvilRecipeInput craftingInventory, Player player) {
@@ -219,6 +219,16 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
     }
 
     @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return GROUP;
+    }
+
+    @Override
     public @NotNull PlacementInfo placementInfo() {
         if (this.placementInfo == null) {
             this.placementInfo = PlacementInfo.create(List.of(this.input));
@@ -285,7 +295,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
         private int damage;
         private int inputCount;
 
-        protected BuilderImpl(ResourceLocation id, ItemLike output) {
+        protected BuilderImpl(Identifier id, ItemLike output) {
             super(id, output, false);
 
             this.allowedTools = null;
@@ -340,7 +350,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
         }
     }
 
-    public static class Serializer implements RecipeSerializer<AnvilRecipe> {
+    public static class Serializer {
         public static MapCodec<AnvilRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
                 ItemStackCodec.CODEC_ITEM_STACK_WITH_NBT.fieldOf("result").forGetter(recipe -> recipe.output),
@@ -358,17 +368,6 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, TagKey<Item>> ITEM_TAG_STREAM_CODEC = TagManager.streamCodec(
                 Registries.ITEM);
-
-        @Override
-        public MapCodec<AnvilRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, AnvilRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
-
 
         public static AnvilRecipe fromNetwork(RegistryFriendlyByteBuf packetBuffer) {
             Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(packetBuffer);

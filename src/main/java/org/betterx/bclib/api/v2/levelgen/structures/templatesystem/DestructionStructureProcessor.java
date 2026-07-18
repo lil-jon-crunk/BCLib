@@ -3,14 +3,15 @@ package org.betterx.bclib.api.v2.levelgen.structures.templatesystem;
 import org.betterx.bclib.util.BlocksHelper;
 import org.betterx.bclib.util.MHelper;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 
-public class DestructionStructureProcessor extends StructureProcessor {
+public class DestructionStructureProcessor implements StructureProcessor {
+    private static final MapCodec<DestructionStructureProcessor> CODEC = MapCodec.unit(DestructionStructureProcessor::new);
     private int chance = 4;
 
     public void setChance(int chance) {
@@ -22,22 +23,22 @@ public class DestructionStructureProcessor extends StructureProcessor {
             LevelReader worldView,
             BlockPos pos,
             BlockPos blockPos,
+            BlockPos relativePos,
             StructureBlockInfo structureBlockInfo,
-            StructureBlockInfo structureBlockInfo2,
             StructurePlaceSettings structurePlacementData
     ) {
         if (!BlocksHelper.isInvulnerable(
-                structureBlockInfo2.state(),
+                structureBlockInfo.state(),
                 worldView,
-                structureBlockInfo2.pos()
+                structureBlockInfo.pos()
         ) && MHelper.RANDOM.nextInt(chance) == 0) {
             return null;
         }
-        return structureBlockInfo2;
+        return structureBlockInfo;
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return StructureProcessorType.RULE;
+    public MapCodec<DestructionStructureProcessor> codec() {
+        return CODEC;
     }
 }

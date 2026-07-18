@@ -20,10 +20,11 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AnvilBlock;
@@ -86,18 +87,18 @@ public abstract class BaseAnvilBlock extends AnvilBlock implements AddMineablePi
         private static BlockModelTrait build() {
             return ClientBlockTraits.MODEL.with(
                     (key, block, generator) -> {
-                        final ResourceLocation id = TextureMapping.getBlockTexture(block);
+                        final var id = TextureMapping.getBlockTexture(block);
                         final TextureMapping mapping = new TextureMapping()
-                                .put(TextureSlot.FRONT, id.withSuffix("_front"))
-                                .put(TextureSlot.BACK, id.withSuffix("_back"))
-                                .put(TextureSlot.BOTTOM, id.withSuffix("_bottom"))
-                                .put(BCLModels.PANEL, id.withSuffix("_panel"));
+                                .put(TextureSlot.FRONT, BCLModels.withSuffix(id, "_front"))
+                                .put(TextureSlot.BACK, BCLModels.withSuffix(id, "_back"))
+                                .put(TextureSlot.BOTTOM, BCLModels.withSuffix(id, "_bottom"))
+                                .put(BCLModels.PANEL, BCLModels.withSuffix(id, "_panel"));
 
                         final var prop = PropertyDispatch.initial(DESTRUCTION, FACING);
 
                         for (int d = 0; d < 3; d++) {
-                            mapping.put(TextureSlot.TOP, id.withSuffix("_top_" + d));
-                            final ResourceLocation modelLocation = BCLModels.ANVIL.createWithSuffix(
+                            mapping.put(TextureSlot.TOP, BCLModels.withSuffix(id, "_top_" + d));
+                            final Identifier modelLocation = BCLModels.ANVIL.createWithSuffix(
                                     block,
                                     "_" + d,
                                     mapping,
@@ -111,7 +112,7 @@ public abstract class BaseAnvilBlock extends AnvilBlock implements AddMineablePi
                             prop.select(d, Direction.WEST, model.with(Y_ROT_270));
                         }
                         generator.acceptBlockState(MultiVariantGenerator.dispatch(block).with(prop));
-                        generator.delegateItemModel(block, id.withSuffix("_0"));
+                        generator.delegateItemModel(block, id.sprite().withSuffix("_0"));
                     }
             );
         }
@@ -119,7 +120,7 @@ public abstract class BaseAnvilBlock extends AnvilBlock implements AddMineablePi
 
 
     @Override
-    public BlockItem getCustomBlockItem(ResourceLocation blockID, Item.Properties settings) {
+    public BlockItem getCustomBlockItem(Identifier blockID, Item.Properties settings) {
         return new BaseAnvilItem(this, settings);
     }
 
@@ -128,8 +129,8 @@ public abstract class BaseAnvilBlock extends AnvilBlock implements AddMineablePi
         int destruction = state.getValue(DESTRUCTION);
         int durability = state.getValue(getDurabilityProp());
         int value = destruction * getMaxDurability() + durability;
-        ItemStack tool = builder.getParameter(LootContextParams.TOOL);
-        if (LootUtil.isCorrectTool(this, state, tool)) {
+        ItemInstance tool = builder.getParameter(LootContextParams.TOOL);
+        if (tool instanceof ItemStack toolStack && LootUtil.isCorrectTool(this, state, toolStack)) {
             ItemStack itemStack = new ItemStack(this);
 
             CustomData.update(

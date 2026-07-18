@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "bclib",
-  "version": "21.7.0",
+  "version": "26.2.0",
   "name": "BCLib",
   "description": "A library for BetterX team mods",
   "authors": [
@@ -44,16 +44,16 @@
     "bclib.mixins.client.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
-    "fabric-api": ">=0.120.0",
-    "java": ">=21",
-    "minecraft": ["1.21.6", "1.21.7"],
-    "wunderlib": "21.7.x",
-    "wover": "21.7.x"
+    "fabricloader": ">=0.19.3",
+    "fabric-api": ">=0.155.2",
+    "java": ">=25",
+    "minecraft": "26.2.x",
+    "wunderlib": "26.2.x",
+    "wover": "26.2.x"
   },
   "breaks": {
-    "wunderlib": "<21.7.0",
-    "wover": "<21.7.0"
+    "wunderlib": "<26.2.0",
+    "wover": "<26.2.0"
   },
   "custom": {
     "wover": {

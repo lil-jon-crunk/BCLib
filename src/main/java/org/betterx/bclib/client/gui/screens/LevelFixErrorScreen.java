@@ -60,7 +60,7 @@ public class LevelFixErrorScreen extends BCLibLayoutScreen {
                 fit(), fit(),
                 CommonComponents.GUI_CANCEL
         ).onPress((n) -> {
-            this.minecraft.setScreen(null);
+            this.minecraft.setScreenAndShow(null);
         });
 
 

@@ -97,7 +97,7 @@ modrinth {
     projectId = project.archives_base_name
     versionNumber = project.mod_version
     versionType = project.release_channel
-    uploadFile = remapJar
+    uploadFile = jar
     gameVersions = slurper.parseText(project.modrinth_versions)
     loaders = ["fabric"]
     changelog = changes
@@ -113,59 +113,6 @@ modrinth {
     }
     debugMode = false
 }
-
-curseforge {
-    def slurper = new groovy.json.JsonSlurper()
-    apiKey = new File(projectDir, "../CURSEFORGE_TOKEN")
-    if (apiKey.exists()) {
-        apiKey = apiKey.text
-    } else {
-        apiKey = ""
-    }
-
-    def changes = new File(projectDir, "CHANGES.md")
-    if (changes.exists()) {
-        changes = changes.getText('UTF-8')
-    } else {
-        changes = ""
-    }
-
-    project {
-        id = project.curseforge_id
-        changelogType = 'markdown'
-        changelog = changes
-        releaseType = project.release_channel
-        def versions = slurper.parseText(project.modrinth_versions);
-        def latestVersion = ''
-        for (v in versions) {
-            addGameVersion v
-            latestVersion = "[$v]"
-        }
-        addGameVersion 'Fabric'
-        addGameVersion 'Java 21'
-        relations {
-            requiredDependencies.each { dep ->
-                requiredDependency dep
-            }
-
-            optionalDependencies.each { dep ->
-                optionalDependency dep
-            }
-        }
-        mainArtifact(remapJar) {
-            displayName = "$project.archives_base_name-$project.version $latestVersion"
-        }
-        afterEvaluate {
-            mainArtifact(remapJar.outputs)
-        }
-    }
-
-    options {
-        debug = false
-        forgeGradleIntegration = false
-    }
-}
-
 
 task nextVersion() {
     group = 'publishing'
@@ -231,7 +178,7 @@ task nextVersion() {
 import org.kohsuke.github.GHReleaseBuilder
 import org.kohsuke.github.GitHub
 
-task github(dependsOn: [build, remapJar, sourcesJar, javadocJar]) {
+task github(dependsOn: [build, jar, sourcesJar, javadocJar]) {
     group = 'publishing'
     def slurper = new groovy.json.JsonSlurper()
     def apiKey = new File(projectDir, "../GITHUB_TOKEN")
@@ -255,7 +202,7 @@ task github(dependsOn: [build, remapJar, sourcesJar, javadocJar]) {
         def releaseBuilder = new GHReleaseBuilder(repository, version as String)
         releaseBuilder.name("${archivesBaseName}-${version}")
         releaseBuilder.body(changes)
-        releaseBuilder.commitish("1.20")
+        releaseBuilder.commitish("26.2")
 
         def ghRelease = releaseBuilder.create()
         ghRelease.uploadAsset(file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar"), "application/java-archive");
@@ -275,11 +222,11 @@ publishing {
             def githubName = findProperty('github_base_name') ?: project.archives_base_name
             artifactId = project.archives_base_name
             // add all the jars that should be included when publishing to maven
-            artifact(remapJar) {
-                builtBy remapJar
+            artifact(jar) {
+                builtBy jar
             }
             artifact(sourcesJar) {
-                builtBy remapSourcesJar
+                builtBy sourcesJar
             }
 
             // Optional POM configuration
@@ -315,8 +262,11 @@ publishing {
     }
     repositories {
         maven {
-            def slurper = new groovy.json.JsonSlurper();
-            def apiKey = slurper.parseText(new File(projectDir, "../AMBER_TOKEN").text)
+            def slurper = new groovy.json.JsonSlurper()
+            def tokenFile = new File(projectDir, "../AMBER_TOKEN")
+            def apiKey = tokenFile.exists()
+                    ? slurper.parseText(tokenFile.text)
+                    : [username: "", token: ""]
             println "\nPublishing ${project.archives_base_name} to Maven..."
             name = "Ambertation"
             url = "https://maven.ambertation.de/releases/"

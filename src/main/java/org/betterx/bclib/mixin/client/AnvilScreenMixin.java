@@ -2,16 +2,15 @@ package org.betterx.bclib.mixin.client;
 
 import org.betterx.bclib.interfaces.AnvilScreenHandlerExtended;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -26,7 +25,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 @Mixin(AnvilScreen.class)
-@Implements(@Interface(iface = ContainerEventHandler.class, prefix = "bcl$"))
 public class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
 
     @Shadow
@@ -34,16 +32,16 @@ public class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
 
     @Shadow
     @Final
-    private static ResourceLocation ANVIL_LOCATION;
+    private static Identifier ANVIL_LOCATION;
     @Unique
     private final List<AbstractWidget> bcl_buttons = Lists.newArrayList();
 
-    public AnvilScreenMixin(AnvilMenu handler, Inventory playerInventory, Component title, ResourceLocation texture) {
+    public AnvilScreenMixin(AnvilMenu handler, Inventory playerInventory, Component title, Identifier texture) {
         super(handler, playerInventory, title, texture);
     }
 
     @Override
-    public void renderErrorIcon(GuiGraphics guiGraphics, int i, int j) {
+    protected void extractErrorIcon(GuiGraphicsExtractor guiGraphics, int i, int j) {
         if (this.bcl_hasRecipeError()) {
             guiGraphics.blit(
                     RenderPipelines.GUI_TEXTURED,
@@ -81,16 +79,6 @@ public class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
         bcl_buttons.forEach(this::addWidget);
     }
 
-    @Inject(method = "renderLabels", at = @At("HEAD"))
-    protected void be_renderForeground(
-            GuiGraphics guiGraphics,
-            int mouseX,
-            int mouseY,
-            CallbackInfo info
-    ) {
-        bcl_buttons.forEach(button -> button.render(guiGraphics, mouseX, mouseY, 0));
-    }
-
     @Inject(method = "slotChanged", at = @At("HEAD"), cancellable = true)
     public void be_onSlotUpdate(AbstractContainerMenu handler, int slotId, ItemStack stack, CallbackInfo info) {
         AnvilScreenHandlerExtended anvilHandler = (AnvilScreenHandlerExtended) handler;
@@ -110,28 +98,16 @@ public class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
     @Unique
     private void be_nextRecipe() {
         ((AnvilScreenHandlerExtended) menu).be_nextRecipe();
+        if (minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1);
+        }
     }
 
     @Unique
     private void be_previousRecipe() {
         ((AnvilScreenHandlerExtended) menu).be_previousRecipe();
-    }
-
-
-    @Intrinsic(displace = true)
-    //@Override
-    public boolean bcl$mouseClicked(double mouseX, double mouseY, int button) {
-        if (minecraft != null) {
-            for (AbstractWidget elem : bcl_buttons) {
-                if (elem.visible && elem.mouseClicked(mouseX, mouseY, button)) {
-                    if (minecraft.gameMode != null) {
-                        int i = bcl_buttons.indexOf(elem);
-                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);
-                        return true;
-                    }
-                }
-            }
+        if (minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
         }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 }

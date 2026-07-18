@@ -2,7 +2,9 @@
 
 # BCLib
 
-BCLib is a library mod for BetterX team mods, developed for Fabric, MC 1.21
+BCLib is a library mod for BetterX team mods, developed for Fabric, MC 26.2.
+
+Minecraft 26.2 builds require Java 25, WorldWeaver 26.2.x, and WunderLib 26.2.x.
 
 ## Importing:
 
@@ -18,7 +20,7 @@ repositories {
 ```
 dependencies {
     ...
-    modImplementation "org.betterx:bclib:${project.bclib_version}"
+    implementation "org.betterx:bclib:${project.bclib_version}"
 }
 ```
 

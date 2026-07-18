@@ -7,10 +7,10 @@ buildscript {
         gradlePluginPortal()
     }
 }
-sourceCompatibility = JavaVersion.VERSION_21
-targetCompatibility = JavaVersion.VERSION_21
-
-archivesBaseName = project.archives_base_name
+ext.archivesBaseName = project.archives_base_name
+base {
+    archivesName = project.archives_base_name
+}
 version = project.mod_version
 group = project.maven_group
 
@@ -22,11 +22,14 @@ repositories {
     maven { url 'https://jitpack.io' }
     maven { url 'https://maven.terraformersmc.com/releases' }
     maven { url 'https://maven.terraformersmc.com' }
+    maven { url 'https://api.modrinth.com/maven' }
     maven { url 'https://maven.ambertation.de/releases' }
 }
 
 java {
     withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 def local_wunderlib = findProject(':wunderlib') != null
@@ -66,12 +69,11 @@ sourceSets {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-    modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+    compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+    runtimeOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 
 //    modCompileOnly "dev.emi:emi-fabric:${emi_version}:api"
 //    modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
@@ -80,7 +82,7 @@ dependencies {
     if (local_wunderlib) {
         implementation project(path: ":wunderlib", configuration: 'dev')
     } else if (local_wover) {
-        modImplementation "de.ambertation:wunderlib:${project.wunderlib_version}"
+        implementation "de.ambertation:wunderlib:${project.wunderlib_version}"
     }
 
     println "Using local WorldWeaver: ${local_wover}"
@@ -91,7 +93,7 @@ dependencies {
             implementation project(path: ":WorldWeaver:$it", configuration: 'dev')
         }
     } else {
-        modImplementation "org.betterx:worldweaver:${project.wover_version}"
+        implementation "org.betterx:worldweaver:${project.wover_version}"
     }
 }
 
@@ -109,17 +111,17 @@ processResources {
 // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
 tasks.withType(JavaCompile) {
     options.encoding = "UTF-8"
-    it.options.release = 21
+    it.options.release = 25
 }
 
 javadoc {
     options {
-        source = "17"
+        source = "25"
         encoding = "UTF-8"
         charSet = "UTF-8"
         tags = ["reason"]
         memberLevel = JavadocMemberLevel.PROTECTED
-        links("https://docs.oracle.com/en/java/javase/17/docs/api/")
+        links("https://docs.oracle.com/en/java/javase/25/docs/api/")
         // Disable the crazy super-strict doclint tool in Java 8
         addStringOption("Xdoclint:none", "-quiet")
         addStringOption("noqualifier", "net.minecraft.*:com.mojang.*:net.fabricmc.*")
@@ -152,8 +154,7 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
     from javadoc.destinationDir
 }
 
-// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-// if it is present.
+// Loom attaches sourcesJar to the build task.
 // If you remove this task, sources will not be generated.
 tasks.sourcesJar {
     archiveClassifier = 'sources'

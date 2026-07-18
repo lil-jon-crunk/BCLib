@@ -16,7 +16,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,10 +38,10 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
 
     public static final RecipeBookCategory ALLOYING_CATEGORY = BCLRecipeManager.registerCategory(BCLib.C.mk("alloying"));
     public final static RecipeType<AlloyingRecipe> TYPE = BCLRecipeManager.registerType(BCLib.MOD_ID, GROUP);
-    public final static Serializer SERIALIZER = BCLRecipeManager.registerSerializer(
+    public final static RecipeSerializer<AlloyingRecipe> SERIALIZER = BCLRecipeManager.registerSerializer(
             BCLib.MOD_ID,
             GROUP,
-            new Serializer()
+            new RecipeSerializer<>(Serializer.CODEC, Serializer.STREAM_CODEC)
     );
 
     protected final RecipeType<? extends Recipe<AlloyingRecipeInput>> type;
@@ -111,7 +111,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
     }
 
     @Override
-    public @NotNull ItemStack assemble(AlloyingRecipeInput recipeInput, HolderLookup.Provider provider) {
+    public @NotNull ItemStack assemble(AlloyingRecipeInput recipeInput) {
         return this.output.copy();
     }
 
@@ -123,6 +123,16 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
     @Override
     public @NotNull RecipeType<? extends Recipe<AlloyingRecipeInput>> getType() {
         return this.type;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return false;
+    }
+
+    @Override
+    public String group() {
+        return this.group;
     }
 
     @Override
@@ -155,13 +165,13 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
         Builder setExperience(float amount);
         Builder setSmeltTime(int time);
 
-        static Builder create(ResourceLocation id, ItemLike output) {
+        static Builder create(Identifier id, ItemLike output) {
             return new BuilderImpl(id, output);
         }
     }
 
     public static class BuilderImpl extends BCLBaseRecipeBuilder<Builder, AlloyingRecipe> implements Builder {
-        private BuilderImpl(ResourceLocation id, ItemLike output) {
+        private BuilderImpl(Identifier id, ItemLike output) {
             super(id, output, true);
             this.experience = 0.0F;
             this.smeltTime = 350;
@@ -224,7 +234,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
         }
     }
 
-    public static class Serializer implements RecipeSerializer<AlloyingRecipe> {
+    public static class Serializer {
         public static final MapCodec<AlloyingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.list(Ingredient.CODEC)
                      .fieldOf("ingredients")
@@ -241,17 +251,6 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
                 AlloyingRecipe.Serializer::toNetwork,
                 AlloyingRecipe.Serializer::fromNetwork
         );
-
-        @Override
-        public @NotNull MapCodec<AlloyingRecipe> codec() {
-            return CODEC;
-        }
-
-
-        @Override
-        public @NotNull StreamCodec<RegistryFriendlyByteBuf, AlloyingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
 
         public static @NotNull AlloyingRecipe fromNetwork(RegistryFriendlyByteBuf packetBuffer) {
             String group = packetBuffer.readUtf();

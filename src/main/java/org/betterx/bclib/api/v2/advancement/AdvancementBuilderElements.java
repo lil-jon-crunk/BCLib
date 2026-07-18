@@ -4,8 +4,9 @@ import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
@@ -14,7 +15,7 @@ class Display {
     ItemStack icon;
     Component title;
     net.minecraft.network.chat.Component description;
-    @Nullable ResourceLocation background;
+    @Nullable Identifier background;
     AdvancementType frame;
     boolean showToast;
     boolean announceChat;
@@ -37,8 +38,8 @@ class Display {
 
     DisplayInfo build() {
         return new DisplayInfo(
-                icon, title, description,
-                background == null ? Optional.empty() : Optional.of(new ClientAsset(background)),
+                ItemStackTemplate.fromNonEmptyStack(icon), title, description,
+                background == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background)),
                 frame, showToast, announceChat, hidden
         );
     }

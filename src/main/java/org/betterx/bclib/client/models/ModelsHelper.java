@@ -3,62 +3,60 @@ package org.betterx.bclib.client.models;
 import com.mojang.math.Quadrant;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.Variant;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.WeightedList;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-import java.io.StringReader;
 import java.util.Optional;
 
 @Environment(EnvType.CLIENT)
 public class ModelsHelper {
     @Deprecated(forRemoval = true, since = "1.21.7")
     public static BlockModel fromPattern(Optional<String> pattern) {
-        return pattern.map(s -> {
-            StringReader reader = new StringReader(s);
-            return BlockModel.fromStream(reader);
-        }).orElse(null);
+        // Runtime JSON parsing was removed from BlockModel in 26.2. This deprecated compatibility
+        // path is no longer wired into model loading and therefore has no runtime model to return.
+        return null;
     }
 
-    public static BlockModel createItemModel(ResourceLocation resourceLocation) {
+    public static BlockModel createItemModel(Identifier resourceLocation) {
         return fromPattern(PatternsHelper.createItemGenerated(resourceLocation));
     }
 
-    public static BlockModel createHandheldItem(ResourceLocation resourceLocation) {
+    public static BlockModel createHandheldItem(Identifier resourceLocation) {
         return fromPattern(PatternsHelper.createItemHandheld(resourceLocation));
     }
 
-    public static BlockModel createBlockItem(ResourceLocation resourceLocation) {
+    public static BlockModel createBlockItem(Identifier resourceLocation) {
         Optional<String> pattern = PatternsHelper.createJson(BasePatterns.ITEM_BLOCK, resourceLocation);
         return fromPattern(pattern);
     }
 
-    public static BlockModel createBlockEmpty(ResourceLocation resourceLocation) {
+    public static BlockModel createBlockEmpty(Identifier resourceLocation) {
         Optional<String> pattern = PatternsHelper.createJson(BasePatterns.BLOCK_EMPTY, resourceLocation);
         return fromPattern(pattern);
     }
 
     public static MultiVariant createMultiVariant(
-            ResourceLocation resourceLocation,
+            Identifier resourceLocation,
             Quadrant rotX,
             Quadrant rotY,
             boolean uvLock
     ) {
 
-        Variant variant = new Variant(resourceLocation, new Variant.SimpleModelState(rotX, rotY, uvLock));
+        Variant variant = new Variant(resourceLocation, new Variant.SimpleModelState(rotX, rotY, Quadrant.R0, uvLock));
         return new MultiVariant(WeightedList.<Variant>builder().add(variant).build());
     }
 
-    public static MultiVariant createBlockSimple(ResourceLocation resourceLocation) {
+    public static MultiVariant createBlockSimple(Identifier resourceLocation) {
         return createMultiVariant(resourceLocation, Quadrant.R0, Quadrant.R0, false);
     }
 
     public static MultiVariant createFacingModel(
-            ResourceLocation resourceLocation,
+            Identifier resourceLocation,
             Direction facing,
             boolean uvLock,
             boolean inverted
@@ -86,7 +84,7 @@ public class ModelsHelper {
         return createMultiVariant(resourceLocation, Quadrant.R0, qY, uvLock);
     }
 
-    public static MultiVariant createRotatedModel(ResourceLocation resourceLocation, Direction.Axis axis) {
+    public static MultiVariant createRotatedModel(Identifier resourceLocation, Direction.Axis axis) {
         Quadrant qX, qY;
         switch (axis) {
             case X:
@@ -105,31 +103,31 @@ public class ModelsHelper {
         return createMultiVariant(resourceLocation, qX, qY, false);
     }
 
-    public static MultiVariant createRandomTopModel(ResourceLocation resourceLocation) {
+    public static MultiVariant createRandomTopModel(Identifier resourceLocation) {
         return new MultiVariant(
                 WeightedList.<Variant>builder()
                             .add(
                                     new Variant(
                                             resourceLocation,
-                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R0, false)
+                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R0, Quadrant.R0, false)
                                     ), 1
                             )
                             .add(
                                     new Variant(
                                             resourceLocation,
-                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R90, false)
+                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R90, Quadrant.R0, false)
                                     ), 1
                             )
                             .add(
                                     new Variant(
                                             resourceLocation,
-                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R180, false)
+                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R180, Quadrant.R0, false)
                                     ), 1
                             )
                             .add(
                                     new Variant(
                                             resourceLocation,
-                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R270, false)
+                                            new Variant.SimpleModelState(Quadrant.R0, Quadrant.R270, Quadrant.R0, false)
                                     ), 1
                             )
                             .build()

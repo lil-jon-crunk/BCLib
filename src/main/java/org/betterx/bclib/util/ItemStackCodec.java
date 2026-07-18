@@ -40,7 +40,7 @@ public class ItemStackCodec {
         return RecordCodecBuilder.mapCodec((instance) -> instance.group(
                 BuiltInRegistries.ITEM.holderByNameCodec()
                                       .fieldOf("item")
-                                      .forGetter(o -> getter.apply(o).getItemHolder()),
+                                      .forGetter(o -> getter.apply(o).typeHolder()),
                 Codec.INT.optionalFieldOf("count", 1)
                          .forGetter(o -> getter.apply(o).getCount()),
                 DataComponentMap.CODEC.optionalFieldOf("nbt", DataComponentMap.EMPTY)

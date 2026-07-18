@@ -8,7 +8,7 @@ import org.betterx.wover.tag.api.predefined.MineableTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -58,7 +58,7 @@ public class BaseTerrainBlock extends BaseBlock implements BlockLootProvider {
     ) {
         if (pathBlock != null && TagManager.isToolWithMineableTag(player.getMainHandItem(), MineableTags.SHOVEL)) {
             level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 level.setBlockAndUpdate(pos, pathBlock.defaultBlockState());
                 if (!player.isCreative()) {
                     player.getMainHandItem().hurtAndBreak(
@@ -85,7 +85,7 @@ public class BaseTerrainBlock extends BaseBlock implements BlockLootProvider {
 
     @Override
     public LootTable.Builder registerBlockLoot(
-            @NotNull ResourceLocation location,
+            @NotNull Identifier location,
             @NotNull LootLookupProvider provider,
             @NotNull ResourceKey<LootTable> tableKey
     ) {
@@ -99,11 +99,11 @@ public class BaseTerrainBlock extends BaseBlock implements BlockLootProvider {
         } else if (blockState.getFluidState().getAmount() == 8) {
             return false;
         } else {
-            int i = LightEngine.getLightBlockInto(
+            int i = LightEngine.getLightDampeningInto(
                     state,
                     blockState,
                     Direction.UP,
-                    blockState.getLightBlock()
+                    blockState.getLightDampening()
             );
             return i < 5;
         }

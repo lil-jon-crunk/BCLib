@@ -19,7 +19,7 @@ public class BaseWeightedPlateBlock extends WeightedPressurePlateBlock implement
                 15,
                 type,
                 Properties.ofFullCopy(source)
-                          .noCollission()
+                          .noCollision()
                           .noOcclusion()
                           .requiresCorrectToolForDrops()
                           .strength(0.5F)

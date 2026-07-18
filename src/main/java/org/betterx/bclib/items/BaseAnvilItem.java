@@ -33,7 +33,7 @@ public class BaseAnvilItem extends BlockItem implements ItemModelProvider {
 
         @SuppressWarnings("deprecation")
 
-        int destruction = anvilData.getUnsafe().getInt(DESTRUCTION).orElse(0);
+        int destruction = anvilData.copyTag().getIntOr(DESTRUCTION, 0);
         if (blockState != null) {
             BaseAnvilBlock block = (BaseAnvilBlock) blockState.getBlock();
             IntegerProperty durabilityProp = block.getDurabilityProp();
@@ -59,10 +59,10 @@ public class BaseAnvilItem extends BlockItem implements ItemModelProvider {
             TooltipFlag tooltipFlag
     ) {
         CustomData anvilData = itemStack.getOrDefault(BCLDataComponents.ANVIL_ENTITY_DATA, CustomData.EMPTY);
-        if (!anvilData.contains(DESTRUCTION)) return;
+        if (!anvilData.copyTag().contains(DESTRUCTION)) return;
 
         @SuppressWarnings("deprecation")
-        int destruction = anvilData.getUnsafe().getInt(DESTRUCTION).orElse(0);
+        int destruction = anvilData.copyTag().getIntOr(DESTRUCTION, 0);
         if (destruction > 0) {
             BaseAnvilBlock block = (BaseAnvilBlock) ((BaseAnvilItem) itemStack.getItem()).getBlock();
             int maxValue = block.getMaxDurability() * 3;

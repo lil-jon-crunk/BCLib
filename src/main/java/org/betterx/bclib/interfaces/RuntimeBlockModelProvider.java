@@ -5,7 +5,7 @@ import org.betterx.bclib.client.models.PatternsHelper;
 
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
 import net.fabricmc.api.EnvType;
@@ -18,23 +18,23 @@ import org.jetbrains.annotations.Nullable;
 @Deprecated(forRemoval = true)
 public interface RuntimeBlockModelProvider extends ItemModelProvider {
     @Environment(EnvType.CLIENT)
-    default @Nullable BlockModel getBlockModel(ResourceLocation resourceLocation, BlockState blockState) {
+    default @Nullable BlockModel getBlockModel(Identifier resourceLocation, BlockState blockState) {
         Optional<String> pattern = PatternsHelper.createBlockSimple(resourceLocation);
         return ModelsHelper.fromPattern(pattern);
     }
-    static ResourceLocation remapResourceLocation(
-            ResourceLocation stateId,
+    static Identifier remapIdentifier(
+            Identifier stateId,
             BlockState blockState
     ) {
-        return remapResourceLocation(stateId, blockState, "");
+        return remapIdentifier(stateId, blockState, "");
     }
 
-    static ResourceLocation remapResourceLocation(
-            ResourceLocation stateId,
+    static Identifier remapIdentifier(
+            Identifier stateId,
             BlockState blockState,
             String pathAddOn
     ) {
-        return ResourceLocation.fromNamespaceAndPath(
+        return Identifier.fromNamespaceAndPath(
                 stateId.getNamespace(),
                 "block/" + stateId.getPath() + pathAddOn
         );
@@ -42,21 +42,21 @@ public interface RuntimeBlockModelProvider extends ItemModelProvider {
 
     @Environment(EnvType.CLIENT)
     default MultiVariant getModelVariant(
-            ResourceLocation stateId,
+            Identifier stateId,
             BlockState blockState,
-            Map<ResourceLocation, MultiVariant> modelCache
+            Map<Identifier, MultiVariant> modelCache
     ) {
-        var modelId = remapResourceLocation(stateId, blockState);
+        var modelId = remapIdentifier(stateId, blockState);
         registerBlockModel(stateId, modelId, blockState, modelCache);
         return ModelsHelper.createBlockSimple(modelId);
     }
 
     @Environment(EnvType.CLIENT)
     default void registerBlockModel(
-            ResourceLocation stateId,
-            ResourceLocation modelId,
+            Identifier stateId,
+            Identifier modelId,
             BlockState blockState,
-            Map<ResourceLocation, MultiVariant> modelCache
+            Map<Identifier, MultiVariant> modelCache
     ) {
 //        if (!modelCache.containsKey(modelId)) {
 //            BlockModel model = getBlockModel(stateId, blockState);

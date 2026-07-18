@@ -4,7 +4,6 @@ import org.betterx.bclib.interfaces.CustomColorProvider;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import org.jetbrains.annotations.Nullable;
+import java.util.List;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -23,15 +22,11 @@ public abstract class MinecraftMixin {
     @Shadow
     private BlockColors blockColors;
 
-    @Shadow
-    @Nullable
-    public Screen screen;
-
     @Inject(method = "<init>*", at = @At("TAIL"))
     private void bclib_onMCInit(GameConfig args, CallbackInfo info) {
         BuiltInRegistries.BLOCK.forEach(block -> {
             if (block instanceof CustomColorProvider provider) {
-                blockColors.register(provider.getProvider(), block);
+                blockColors.register(List.of(provider.getProvider()), block);
             }
         });
     }

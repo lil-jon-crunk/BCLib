@@ -2,8 +2,9 @@ package org.betterx.bclib.mixin.common.shears;
 
 import org.betterx.wover.tag.api.predefined.CommonItemTags;
 
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -48,8 +49,8 @@ public class MatchToolMixin {
             }
         }
         if ((bcl_isShears & BCL_SHEARS) != 0) {
-            ItemStack itemStack = lootContext.getOptionalParameter(LootContextParams.TOOL);
-            cir.setReturnValue(itemStack != null && itemStack.is(CommonItemTags.SHEARS));
+            ItemInstance item = lootContext.getOptionalParameter(LootContextParams.TOOL);
+            cir.setReturnValue(item != null && item.is(CommonItemTags.SHEARS));
         }
     }
 }

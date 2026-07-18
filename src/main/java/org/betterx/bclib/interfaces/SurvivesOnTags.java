@@ -25,7 +25,7 @@ public interface SurvivesOnTags extends SurvivesOnSpecialGround {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .flatMap(HolderSet.ListBacked::stream)
-                .filter(block -> block != Blocks.AIR && block != null)
+                .filter(block -> block != null && block.value() != Blocks.AIR)
                 .map(block -> {
                     ItemStack stack = new ItemStack(block.value());
                     if (stack.has(DataComponents.CUSTOM_NAME)) return stack.getHoverName().getString();

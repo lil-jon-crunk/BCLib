@@ -12,7 +12,7 @@ import org.betterx.wover.loot.api.LootLookupProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -71,7 +71,7 @@ public abstract class BaseChair extends AbstractChair {
 
     @Deprecated(forRemoval = true)
     public BaseChair(Block baseMaterial) {
-        this(baseMaterial, Blocks.RED_WOOL);
+        this(baseMaterial, Blocks.WOOL.red());
     }
 
     @Override
@@ -152,7 +152,7 @@ public abstract class BaseChair extends AbstractChair {
     public static class Wood extends BaseChair implements BehaviourWood {
         @Deprecated(forRemoval = true)
         public Wood(Block baseMaterial) {
-            super(baseMaterial, Blocks.RED_WOOL);
+            super(baseMaterial, Blocks.WOOL.red());
         }
 
         public Wood(Block baseMaterial, Block clothMaterial) {
@@ -167,7 +167,7 @@ public abstract class BaseChair extends AbstractChair {
     public static class Stone extends BaseChair implements BehaviourStone {
         @Deprecated(forRemoval = true)
         public Stone(Block baseMaterial) {
-            super(baseMaterial, Blocks.RED_WOOL);
+            super(baseMaterial, Blocks.WOOL.red());
         }
 
         public Stone(Block baseMaterial, Block clothMaterial) {
@@ -182,7 +182,7 @@ public abstract class BaseChair extends AbstractChair {
     public static class Metal extends BaseChair implements BehaviourMetal {
         @Deprecated(forRemoval = true)
         public Metal(Block baseMaterial) {
-            super(baseMaterial, Blocks.RED_WOOL);
+            super(baseMaterial, Blocks.WOOL.red());
         }
 
         public Metal(Block baseMaterial, Block clothMaterial) {
@@ -230,13 +230,13 @@ public abstract class BaseChair extends AbstractChair {
 
     @Override
     public LootTable.Builder registerBlockLoot(
-            @NotNull ResourceLocation location,
+            @NotNull Identifier location,
             @NotNull LootLookupProvider provider,
             @NotNull ResourceKey<LootTable> tableKey
     ) {
         var bottomShape = LootItemBlockStatePropertyCondition
                 .hasBlockStateProperties(this)
-                .setProperties(net.minecraft.advancements.critereon.StatePropertiesPredicate.Builder
+                .setProperties(net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder
                         .properties()
                         .hasProperty(TOP, false));
         return LootTable

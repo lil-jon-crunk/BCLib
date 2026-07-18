@@ -6,7 +6,7 @@ import org.betterx.bclib.models.RecordItemModelProvider;
 
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,15 +24,15 @@ public class CustomModelBakery {
     private record StateModelPair(BlockState state, MultiVariant model) {
     }
 
-    private final Map<ResourceLocation, MultiVariant> models = Maps.newConcurrentMap();
-    private final Map<ResourceLocation, MultiVariant> itemModels = Maps.newConcurrentMap();
+    private final Map<Identifier, MultiVariant> models = Maps.newConcurrentMap();
+    private final Map<Identifier, MultiVariant> itemModels = Maps.newConcurrentMap();
     private final Map<Block, List<StateModelPair>> blockModels = Maps.newConcurrentMap();
 
-    public MultiVariant getBlockModel(ResourceLocation location) {
+    public MultiVariant getBlockModel(Identifier location) {
         return models.get(location);
     }
 
-    public MultiVariant getItemModel(ResourceLocation location) {
+    public MultiVariant getItemModel(Identifier location) {
         return itemModels.get(location);
     }
 
@@ -52,15 +52,15 @@ public class CustomModelBakery {
                                .parallel()
                                .filter(block -> block instanceof RuntimeBlockModelProvider)
                                .forEach(block -> {
-                                   ResourceLocation blockID = BuiltInRegistries.BLOCK.getKey(block);
-                                   ResourceLocation storageID = ResourceLocation.fromNamespaceAndPath(
+                                   Identifier blockID = BuiltInRegistries.BLOCK.getKey(block);
+                                   Identifier storageID = Identifier.fromNamespaceAndPath(
                                            blockID.getNamespace(),
                                            "blockstates/" + blockID.getPath() + ".json"
                                    );
                                    if (resourceManager.getResource(storageID).isEmpty()) {
                                        addBlockModel(blockID, block);
                                    }
-                                   storageID = ResourceLocation.fromNamespaceAndPath(
+                                   storageID = Identifier.fromNamespaceAndPath(
                                            blockID.getNamespace(),
                                            "models/item/" + blockID.getPath() + ".json"
                                    );
@@ -73,8 +73,8 @@ public class CustomModelBakery {
                               .parallel()
                               .filter(item -> item instanceof ItemModelProvider || RecordItemModelProvider.has(item))
                               .forEach(item -> {
-                                  ResourceLocation registryID = BuiltInRegistries.ITEM.getKey(item);
-                                  ResourceLocation storageID = ResourceLocation.fromNamespaceAndPath(
+                                  Identifier registryID = BuiltInRegistries.ITEM.getKey(item);
+                                  Identifier storageID = Identifier.fromNamespaceAndPath(
                                           registryID.getNamespace(),
                                           "models/item/" + registryID.getPath() + ".json"
                                   );
@@ -88,7 +88,7 @@ public class CustomModelBakery {
                               });
     }
 
-    private void addBlockModel(ResourceLocation blockID, Block block) {
+    private void addBlockModel(Identifier blockID, Block block) {
         RuntimeBlockModelProvider provider = (RuntimeBlockModelProvider) block;
         ImmutableList<BlockState> states = block.getStateDefinition().getPossibleStates();
         BlockState defaultState = block.defaultBlockState();
@@ -105,11 +105,11 @@ public class CustomModelBakery {
         blockModels.put(block, stateModels);
     }
 
-    private void addItemModel(ResourceLocation itemID, ItemModelProvider provider) {
-//        ResourceLocation modelLocation = itemID.withSuffix("inventory");
+    private void addItemModel(Identifier itemID, ItemModelProvider provider) {
+//        Identifier modelLocation = itemID.withSuffix("inventory");
 //
 //        if (!models.containsKey(modelLocation)) {
-//            ResourceLocation itemModelLocation = itemID.withPrefix("item/");
+//            Identifier itemModelLocation = itemID.withPrefix("item/");
 //            BlockModel model = provider.getItemModel(modelLocation);
 //            itemModels.put(modelLocation, model);
 //            itemModels.put(itemModelLocation, model);

@@ -40,7 +40,7 @@ public class VegetationTagTrait extends BlockTraitImpl<Block, GenericBlockTrait>
             List.of(CommonBlockTags.WATER_PLANT), List.of()
     );
     private static final VegetationTagTrait SAPLING = new VegetationTagTrait(
-            List.of(BlockTags.SAPLINGS, CommonBlockTags.SAPLINGS),
+            List.of(CommonBlockTags.SAPLINGS),
             List.of(ItemTags.SAPLINGS, CommonItemTags.SAPLINGS)
     );
     private static final VegetationTagTrait LEAVES = new VegetationTagTrait(
@@ -64,7 +64,7 @@ public class VegetationTagTrait extends BlockTraitImpl<Block, GenericBlockTrait>
     }
 
     /**
-     * Tags the block as {@link BlockTags#SAPLINGS}/{@link CommonBlockTags#SAPLINGS} and its item as
+     * Tags the block as {@link CommonBlockTags#SAPLINGS} and its item as
      * {@link ItemTags#SAPLINGS}/{@link CommonItemTags#SAPLINGS} - exactly what
      * {@code BehaviourSaplingLike} contributed through the two auto tag providers.
      */

@@ -13,13 +13,22 @@ import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 public class BCLModels {
+    public static Material material(Identifier id) {
+        return new Material(id);
+    }
+
+    public static Material withSuffix(Material material, String suffix) {
+        return new Material(material.sprite().withSuffix(suffix), material.forceTranslucent());
+    }
+
     public static final TextureSlot CLOTH = TextureSlot.create("cloth");
     public static final TextureSlot TEXTURE1 = TextureSlot.create("texture1");
     public static final TextureSlot GLOW = TextureSlot.create("glow");
@@ -27,14 +36,14 @@ public class BCLModels {
     public static final TextureSlot GLASS = TextureSlot.create("glass");
     public static final TextureSlot PANEL = TextureSlot.create("panel");
 
-    public static final ResourceLocation BAR_STOOL_MODEL_LOCATION = BCLib.C.mk("block/bar_stool");
+    public static final Identifier BAR_STOOL_MODEL_LOCATION = BCLib.C.mk("block/bar_stool");
     public static final ModelTemplate BAR_STOOL = new ModelTemplate(
             Optional.of(BAR_STOOL_MODEL_LOCATION),
             Optional.empty(),
             TextureSlot.TEXTURE, CLOTH
     );
 
-    public static final ResourceLocation CHAIR_MODEL_LOCATION = BCLib.C.mk("block/chair");
+    public static final Identifier CHAIR_MODEL_LOCATION = BCLib.C.mk("block/chair");
     public static final ModelTemplate CHAIR = new ModelTemplate(
             Optional.of(CHAIR_MODEL_LOCATION),
             Optional.empty(),
@@ -47,28 +56,28 @@ public class BCLModels {
             TextureSlot.PARTICLE
     );
 
-    public static final ResourceLocation TABURET_MODEL_LOCATION = BCLib.C.mk("block/taburet");
+    public static final Identifier TABURET_MODEL_LOCATION = BCLib.C.mk("block/taburet");
     public static final ModelTemplate TABURET = new ModelTemplate(
             Optional.of(TABURET_MODEL_LOCATION),
             Optional.empty(),
             TextureSlot.TEXTURE
     );
 
-    public static final ResourceLocation CHEST_MODEL_LOCATION = BCLib.C.mk("block/chest_item");
+    public static final Identifier CHEST_MODEL_LOCATION = BCLib.C.mk("block/chest_item");
     public static final ModelTemplate CHEST_ITEM = new ModelTemplate(
             Optional.of(CHEST_MODEL_LOCATION),
             Optional.empty(),
             TextureSlot.TEXTURE
     );
 
-    public static final ResourceLocation PATH_MODEL_LOCATION = BCLib.C.mk("block/path");
+    public static final Identifier PATH_MODEL_LOCATION = BCLib.C.mk("block/path");
     public static final ModelTemplate PATH = new ModelTemplate(
             Optional.of(PATH_MODEL_LOCATION),
             Optional.empty(),
             TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE
     );
 
-    public static final ResourceLocation LADDER_MODEL_LOCATION = BCLib.C.mk("block/ladder");
+    public static final Identifier LADDER_MODEL_LOCATION = BCLib.C.mk("block/ladder");
     public static final ModelTemplate LADDER = new ModelTemplate(
             Optional.of(LADDER_MODEL_LOCATION),
             Optional.empty(),
@@ -131,11 +140,11 @@ public class BCLModels {
     ) {
         TextureMapping mapping = WoverBlockModelGenerators.textureMappingOf(
                 TextureSlot.TEXTURE,
-                TextureMapping.getBlockTexture(woodType),
+                TextureMapping.getBlockTexture(woodType).sprite(),
                 CLOTH,
-                TextureMapping.getBlockTexture(clothType)
+                TextureMapping.getBlockTexture(clothType).sprite()
         );
-        ResourceLocation modelLocation = BAR_STOOL.create(block, mapping, generators.vanillaGenerator.modelOutput);
+        Identifier modelLocation = BAR_STOOL.create(block, mapping, generators.vanillaGenerator.modelOutput);
 
         var blockStateGenerator = MultiVariantGenerator
                 .dispatch(block)
@@ -150,9 +159,9 @@ public class BCLModels {
     ) {
         TextureMapping mapping = WoverBlockModelGenerators.textureMappingOf(
                 TextureSlot.TEXTURE,
-                TextureMapping.getBlockTexture(woodType)
+                TextureMapping.getBlockTexture(woodType).sprite()
         );
-        ResourceLocation modelLocation = TABURET.create(block, mapping, generators.vanillaGenerator.modelOutput);
+        Identifier modelLocation = TABURET.create(block, mapping, generators.vanillaGenerator.modelOutput);
 
         var blockStateGenerator = MultiVariantGenerator
                 .dispatch(block)
@@ -168,12 +177,12 @@ public class BCLModels {
     ) {
         TextureMapping mapping = WoverBlockModelGenerators.textureMappingOf(
                 TextureSlot.TEXTURE,
-                TextureMapping.getBlockTexture(woodType),
+                TextureMapping.getBlockTexture(woodType).sprite(),
                 TextureSlot.PARTICLE,
-                TextureMapping.getBlockTexture(woodType)
+                TextureMapping.getBlockTexture(woodType).sprite()
         );
-        ResourceLocation modelLocation = CHAIR.create(block, mapping, generators.vanillaGenerator.modelOutput);
-        ResourceLocation topLocation = generators.particleOnlyModel(woodType);//CHAIR_TOP.create(block, mapping, generators.vanillaGenerator.modelOutput);
+        Identifier modelLocation = CHAIR.create(block, mapping, generators.vanillaGenerator.modelOutput);
+        Identifier topLocation = generators.particleOnlyModel(woodType);//CHAIR_TOP.create(block, mapping, generators.vanillaGenerator.modelOutput);
 
 
         var modelVariant = plainVariant(modelLocation);
@@ -196,7 +205,7 @@ public class BCLModels {
         generators.acceptBlockState(blockStateGenerator);
     }
 
-    private static PropertyDispatch.@NotNull C1<MultiVariant, Direction> getChairFacingPropertyDispatch(ResourceLocation modelLocation) {
+    private static PropertyDispatch.@NotNull C1<MultiVariant, Direction> getChairFacingPropertyDispatch(Identifier modelLocation) {
         var modelVariant = plainVariant(modelLocation);
         return PropertyDispatch
                 .initial(FACING)

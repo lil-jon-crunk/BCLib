@@ -37,7 +37,7 @@ public class BaseBlock extends Block {
 //     * This implementation will load the Block-Model and return it as the Item-Model
 //     */
 //    @Override
-//    public BlockModel getItemModel(ResourceLocation blockId) {
+//    public BlockModel getItemModel(Identifier blockId) {
 //        return getBlockModel(blockId, defaultBlockState());
 //    }
 

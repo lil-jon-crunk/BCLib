@@ -2,7 +2,7 @@ package org.betterx.bclib.mixin.common.shears;
 
 import org.betterx.bclib.util.LootUtil;
 
-import net.minecraft.world.entity.animal.SnowGolem;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;

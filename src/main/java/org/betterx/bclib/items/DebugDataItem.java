@@ -20,7 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -50,7 +50,7 @@ import java.util.function.Supplier;
 
 public class DebugDataItem extends Item implements ItemModelProvider, AirSelectionItem {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("stick");
+    public static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("stick");
 
     public static InteractionResult fillStructureEntityBounds(
             UseOnContext useOnContext,
@@ -163,19 +163,19 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
     }
 
     protected final DebugInteraction interaction;
-    protected final ResourceLocation icon;
+    protected final Identifier icon;
     public final boolean placeInAir;
 
     public DebugDataItem(
             ResourceKey<Item> id,
             DebugEntityInteraction interaction,
             boolean placeInAir,
-            ResourceLocation icon
+            Identifier icon
     ) {
         this(id, (DebugInteraction) interaction, placeInAir, icon);
     }
 
-    public DebugDataItem(ResourceKey<Item> id, DebugInteraction interaction, boolean placeInAir, ResourceLocation icon) {
+    public DebugDataItem(ResourceKey<Item> id, DebugInteraction interaction, boolean placeInAir, Identifier icon) {
         super(new Item.Properties().setId(id).fireResistant().stacksTo(1));
 
         this.interaction = interaction;
@@ -196,7 +196,7 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
 
     @Override
     @Environment(EnvType.CLIENT)
-    public BlockModel getItemModel(ResourceLocation resourceLocation) {
+    public BlockModel getItemModel(Identifier resourceLocation) {
         return ModelsHelper.createItemModel(icon);
     }
 
@@ -239,7 +239,7 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
     }
 
     public static DebugDataItem forLootTable(ResourceKey<Item> id, ResourceKey<LootTable> table, Item icon) {
-        ResourceLocation iconId = BuiltInRegistries.ITEM.getKey(icon);
+        Identifier iconId = BuiltInRegistries.ITEM.getKey(icon);
         return new DebugDataItem(
                 id,
                 (player, entity, ctx) -> {
@@ -250,7 +250,7 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
                         tag.remove(RandomizableContainerBlockEntity.LOOT_TABLE_SEED_TAG);
                         tag.remove("Items");
 
-                        tag.putString(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, table.location().toString());
+                        tag.putString(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, table.identifier().toString());
 
                         entity.loadCustomOnly(TagValueInput.create(scopedCollector, player.registryAccess(), tag));
                         message(player, "Did set Loot Table to " + table.toString());
@@ -263,7 +263,7 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
     }
 
     public static DebugDataItem forSpawner(ResourceKey<Item> id, Supplier<CompoundTag> tag, Item icon) {
-        ResourceLocation iconId = BuiltInRegistries.ITEM.getKey(icon);
+        Identifier iconId = BuiltInRegistries.ITEM.getKey(icon);
         return new DebugDataItem(
                 id,
                 (player, entity, ctx) -> {
@@ -296,7 +296,7 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
         return forJigsaw(
                 id,
                 pool == null ? Pools.EMPTY : pool,
-                ResourceLocation.fromNamespaceAndPath(modID, "street"),
+                Identifier.fromNamespaceAndPath(modID, "street"),
                 JigsawBlockEntity.JointType.ALIGNED,
                 null,
                 null,
@@ -314,11 +314,11 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
                 id,
                 pool == null ? Pools.EMPTY : pool,
                 pool == null
-                        ? ResourceLocation.fromNamespaceAndPath(modID, "building_entrance")
-                        : ResourceLocation.fromNamespaceAndPath(modID, "street_entrance"),
+                        ? Identifier.fromNamespaceAndPath(modID, "building_entrance")
+                        : Identifier.fromNamespaceAndPath(modID, "street_entrance"),
                 pool == null
-                        ? ResourceLocation.fromNamespaceAndPath(modID, "street_entrance")
-                        : ResourceLocation.fromNamespaceAndPath(modID, "building_entrance"),
+                        ? Identifier.fromNamespaceAndPath(modID, "street_entrance")
+                        : Identifier.fromNamespaceAndPath(modID, "building_entrance"),
                 JigsawBlockEntity.JointType.ALIGNED,
                 null,
                 null,
@@ -336,11 +336,11 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
                 id,
                 pool == null ? Pools.EMPTY : pool,
                 pool == null
-                        ? ResourceLocation.fromNamespaceAndPath(modID, "side")
-                        : ResourceLocation.fromNamespaceAndPath(modID, "side_street"),
+                        ? Identifier.fromNamespaceAndPath(modID, "side")
+                        : Identifier.fromNamespaceAndPath(modID, "side_street"),
                 pool == null
-                        ? ResourceLocation.fromNamespaceAndPath(modID, "side_street")
-                        : ResourceLocation.fromNamespaceAndPath(modID, "side"),
+                        ? Identifier.fromNamespaceAndPath(modID, "side_street")
+                        : Identifier.fromNamespaceAndPath(modID, "side"),
                 JigsawBlockEntity.JointType.ALIGNED,
                 null,
                 null,
@@ -358,11 +358,11 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
                 id,
                 pool == null ? Pools.EMPTY : pool,
                 pool == null
-                        ? ResourceLocation.fromNamespaceAndPath(modID, "bottom")
-                        : ResourceLocation.fromNamespaceAndPath(modID, "bottom_street"),
+                        ? Identifier.fromNamespaceAndPath(modID, "bottom")
+                        : Identifier.fromNamespaceAndPath(modID, "bottom_street"),
                 pool == null
-                        ? ResourceLocation.fromNamespaceAndPath(modID, "bottom_street")
-                        : ResourceLocation.fromNamespaceAndPath(modID, "bottom"),
+                        ? Identifier.fromNamespaceAndPath(modID, "bottom_street")
+                        : Identifier.fromNamespaceAndPath(modID, "bottom"),
                 JigsawBlockEntity.JointType.ROLLABLE,
                 null,
                 pool == null ? FrontAndTop.DOWN_WEST : FrontAndTop.UP_WEST,
@@ -373,7 +373,7 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
     public static DebugDataItem forJigsaw(
             ResourceKey<Item> id,
             ResourceKey<StructureTemplatePool> pool,
-            ResourceLocation connector,
+            Identifier connector,
             JigsawBlockEntity.JointType type,
             BlockState finalState,
             FrontAndTop forceOrientation,
@@ -385,14 +385,14 @@ public class DebugDataItem extends Item implements ItemModelProvider, AirSelecti
     public static DebugDataItem forJigsaw(
             ResourceKey<Item> id,
             ResourceKey<StructureTemplatePool> pool,
-            ResourceLocation name,
-            ResourceLocation target,
+            Identifier name,
+            Identifier target,
             JigsawBlockEntity.JointType type,
             BlockState finalState,
             FrontAndTop forceOrientation,
             Item icon
     ) {
-        ResourceLocation iconId = BuiltInRegistries.ITEM.getKey(icon);
+        Identifier iconId = BuiltInRegistries.ITEM.getKey(icon);
         return new DebugDataItem(
                 id,
                 (ctx) -> {

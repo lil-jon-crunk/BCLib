@@ -11,7 +11,7 @@ import org.betterx.wover.loot.api.LootLookupProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
@@ -78,7 +78,7 @@ public abstract class AbstractChair extends BaseBlockNotFull implements BlockLoo
             Player player,
             BlockHitResult hit
     ) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             return InteractionResult.FAIL;
         } else {
             if (player.isPassenger() || player.isSpectator())
@@ -98,7 +98,7 @@ public abstract class AbstractChair extends BaseBlockNotFull implements BlockLoo
 
             if (entity != null) {
                 float yaw = state.getValue(FACING).getOpposite().toYRot();
-                player.startRiding(entity, true);
+                player.startRiding(entity, true, false);
                 player.setYBodyRot(yaw);
                 player.setYHeadRot(yaw);
                 return InteractionResult.SUCCESS;
@@ -163,7 +163,7 @@ public abstract class AbstractChair extends BaseBlockNotFull implements BlockLoo
 
     @Override
     public LootTable.Builder registerBlockLoot(
-            @NotNull ResourceLocation location,
+            @NotNull Identifier location,
             @NotNull LootLookupProvider provider,
             @NotNull ResourceKey<LootTable> tableKey
     ) {

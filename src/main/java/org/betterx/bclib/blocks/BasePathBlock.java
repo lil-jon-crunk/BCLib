@@ -10,7 +10,7 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -73,11 +73,11 @@ public abstract class BasePathBlock extends BaseBlockNotFull implements BlockLoo
     @Environment(EnvType.CLIENT)
     public static void provideBlockModel(WoverBlockModelGenerators generator, BasePathBlock pathBlock) {
         var side = TextureMapping.getBlockTexture(pathBlock, "_side");
-        side = ResourceLocation.fromNamespaceAndPath(
-                side.getNamespace(), side
-                        .getPath()
+        side = BCLModels.material(Identifier.fromNamespaceAndPath(
+                side.sprite().getNamespace(), side
+                        .sprite().getPath()
                         .replace("_path", "")
-        );
+        ));
 
         var mapping = new TextureMapping()
                 .put(TextureSlot.SIDE, side)
@@ -90,7 +90,7 @@ public abstract class BasePathBlock extends BaseBlockNotFull implements BlockLoo
 
     @Override
     public LootTable.Builder registerBlockLoot(
-            @NotNull ResourceLocation location,
+            @NotNull Identifier location,
             @NotNull LootLookupProvider provider,
             @NotNull ResourceKey<LootTable> tableKey
     ) {

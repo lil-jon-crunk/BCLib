@@ -10,7 +10,7 @@ import org.betterx.bclib.config.Configs;
 import org.betterx.wover.core.api.Logger;
 import org.betterx.wover.state.api.WorldConfig;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.worldselection.EditWorldScreen;
@@ -84,7 +84,7 @@ public class DataFixerAPI {
         } catch (IOException e) {
             BCLib.LOGGER.warn("Failed to read level {} data", levelID, e);
             SystemToast.onWorldAccessFailure(Minecraft.getInstance(), levelID);
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().setScreenAndShow(null);
             return true;
         }
 
@@ -151,11 +151,11 @@ public class DataFixerAPI {
     @Environment(EnvType.CLIENT)
     private static AtomicProgressListener showProgressScreen() {
         ProgressScreen ps = new ProgressScreen(
-                Minecraft.getInstance().screen,
+                null,
                 Component.translatable("title.bclib.datafixer.progress"),
                 Component.translatable("message.bclib.datafixer.progress")
         );
-        Minecraft.getInstance().setScreen(ps);
+        Minecraft.getInstance().setScreenAndShow(ps);
         return ps;
     }
 
@@ -275,8 +275,8 @@ public class DataFixerAPI {
     @Environment(EnvType.CLIENT)
     private static void showLevelFixErrorScreen(State state, Listener onContinue) {
         Minecraft.getInstance()
-                 .setScreen(new LevelFixErrorScreen(
-                         Minecraft.getInstance().screen,
+                 .setScreenAndShow(new LevelFixErrorScreen(
+                         null,
                          state.getErrorMessages(),
                          onContinue
                  ));
@@ -308,7 +308,7 @@ public class DataFixerAPI {
 
     @Environment(EnvType.CLIENT)
     static void showBackupWarning(String levelID, BiConsumer<Boolean, Boolean> whenFinished) {
-        Minecraft.getInstance().setScreen(new ConfirmFixScreen(null, whenFinished::accept));
+        Minecraft.getInstance().setScreenAndShow(new ConfirmFixScreen(null, whenFinished::accept));
     }
 
     private static State runDataFixes(

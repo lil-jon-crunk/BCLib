@@ -1,8 +1,10 @@
 package org.betterx.bclib.client.models;
 
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
 
 import net.fabricmc.api.EnvType;
@@ -48,23 +50,34 @@ public class UnbakedQuad {
     public BakedQuad bake(TextureAtlasSprite[] sprites, ModelState modelState) {
         Matrix4fc matrix = modelState.transformation().getMatrix();
         TextureAtlasSprite sprite = sprites[spriteIndex];
-        int[] vertexData = new int[32];
+        Vector3f[] positions = new Vector3f[4];
+        long[] packedUvs = new long[4];
         for (int i = 0; i < 4; i++) {
-            int index = i << 3;
             int dataIndex = i * 5;
             float x = data[dataIndex++]; // X
             float y = data[dataIndex++]; // Y
             float z = data[dataIndex++]; // Z
             POS.set(x, y, z, 0);
             POS.mul(matrix);
-            vertexData[index] = Float.floatToIntBits(POS.x());     // X
-            vertexData[index | 1] = Float.floatToIntBits(POS.y()); // Y
-            vertexData[index | 2] = Float.floatToIntBits(POS.z()); // Z
-            vertexData[index | 3] = -1; // Unknown constant
-            vertexData[index | 4] = Float.floatToIntBits(sprite.getU(data[dataIndex++])); // U
-            vertexData[index | 5] = Float.floatToIntBits(sprite.getV(data[dataIndex]));   // V
+            positions[i] = new Vector3f(POS.x(), POS.y(), POS.z());
+            float u = sprite.getU(data[dataIndex++]);
+            float v = sprite.getV(data[dataIndex]);
+            packedUvs[i] = ((long) Float.floatToRawIntBits(u) << 32)
+                    | (Float.floatToRawIntBits(v) & 0xFFFFFFFFL);
         }
-        // vertices, tint index, direction, sprite, shade
-        return new BakedQuad(vertexData, 0, dir, sprites[spriteIndex], useShading, 0);
+        var material = new BakedQuad.MaterialInfo(
+                sprite,
+                ChunkSectionLayer.byTransparency(sprite.transparency()),
+                RenderTypes.itemCutout(sprite.atlasLocation()),
+                0,
+                useShading,
+                0
+        );
+        return new BakedQuad(
+                positions[0], positions[1], positions[2], positions[3],
+                packedUvs[0], packedUvs[1], packedUvs[2], packedUvs[3],
+                dir,
+                material
+        );
     }
 }

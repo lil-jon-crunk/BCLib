@@ -47,7 +47,7 @@ public class BCLibClient implements ClientModInitializer {
 //    private static UnbakedModel resolveModel(UnbakedModel unbakedModel, ModelModifier.OnLoad.Context context) {
 //        boolean isItem = context.id().getPath().startsWith("item/");
 
-    /// /        if (ctx.id() instanceof ResourceLocation modelId && modelId.getVariant().equals("inventory")) {
+    /// /        if (ctx.id() instanceof Identifier modelId && modelId.getVariant().equals("inventory")) {
     /// /            isItem = true;
     /// /        }
 //
@@ -70,7 +70,7 @@ public class BCLibClient implements ClientModInitializer {
 //    }
 //    @Override
 //    public @Nullable UnbakedModel loadModelResource(
-//            ResourceLocation resourceId,
+//            Identifier resourceId,
 //            ModelProviderContext context
 //    ) throws ModelProviderException {
 //        return modelBakery.getBlockModel(resourceId);
@@ -78,7 +78,7 @@ public class BCLibClient implements ClientModInitializer {
 //
 //    @Override
 //    public @Nullable UnbakedModel loadModelVariant(
-//            ResourceLocation modelId,
+//            Identifier modelId,
 //            ModelProviderContext context
 //    ) throws ModelProviderException {
 //        return modelId.getVariant().equals("inventory")

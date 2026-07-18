@@ -17,7 +17,7 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.MenuProvider;
@@ -65,7 +65,7 @@ public class BaseFurnaceBlock extends FurnaceBlock {
     @Environment(EnvType.CLIENT)
     private static void addRotationModels(
             PropertyDispatch.C2<MultiVariant, Boolean, Direction> prop,
-            ResourceLocation furnaceModel,
+            Identifier furnaceModel,
             boolean lit
     ) {
         var modelVariant = plainVariant(furnaceModel);
@@ -104,10 +104,10 @@ public class BaseFurnaceBlock extends FurnaceBlock {
                     (key, block, generator) -> {
                         final var baseTexture = TextureMapping.getBlockTexture(block);
                         TextureMapping mapping = new TextureMapping()
-                                .put(TextureSlot.TOP, baseTexture.withSuffix("_top"))
-                                .put(TextureSlot.SIDE, baseTexture.withSuffix("_side"))
-                                .put(TextureSlot.FRONT, baseTexture.withSuffix("_front"))
-                                .put(TextureSlot.BOTTOM, baseTexture.withSuffix("_top"));
+                                .put(TextureSlot.TOP, BCLModels.withSuffix(baseTexture, "_top"))
+                                .put(TextureSlot.SIDE, BCLModels.withSuffix(baseTexture, "_side"))
+                                .put(TextureSlot.FRONT, BCLModels.withSuffix(baseTexture, "_front"))
+                                .put(TextureSlot.BOTTOM, BCLModels.withSuffix(baseTexture, "_top"));
                         final var furnaceModel = ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.create(
                                 block,
                                 mapping,
@@ -115,11 +115,11 @@ public class BaseFurnaceBlock extends FurnaceBlock {
                         );
 
                         TextureMapping mappingGlow = new TextureMapping()
-                                .put(TextureSlot.TOP, baseTexture.withSuffix("_top"))
-                                .put(TextureSlot.SIDE, baseTexture.withSuffix("_side"))
-                                .put(TextureSlot.FRONT, baseTexture.withSuffix("_front_on"))
-                                .put(TextureSlot.BOTTOM, baseTexture.withSuffix("_top"))
-                                .put(BCLModels.GLOW, baseTexture.withSuffix("_glow"));
+                                .put(TextureSlot.TOP, BCLModels.withSuffix(baseTexture, "_top"))
+                                .put(TextureSlot.SIDE, BCLModels.withSuffix(baseTexture, "_side"))
+                                .put(TextureSlot.FRONT, BCLModels.withSuffix(baseTexture, "_front_on"))
+                                .put(TextureSlot.BOTTOM, BCLModels.withSuffix(baseTexture, "_top"))
+                                .put(BCLModels.GLOW, BCLModels.withSuffix(baseTexture, "_glow"));
                         final var glowModel = BCLModels.FURNACE_GLOW.createWithSuffix(
                                 block,
                                 "_lit",

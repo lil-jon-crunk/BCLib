@@ -13,7 +13,7 @@ import org.betterx.wover.core.api.ModCore;
 
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
@@ -76,11 +76,11 @@ public class PathBlockTrait extends BlockTraitImpl<Block, GenericBlockTrait> {
             return ClientBlockTraits.MODEL.with(
                     (key, block, generator) -> {
                         var side = TextureMapping.getBlockTexture(block, "_side");
-                        side = ResourceLocation.fromNamespaceAndPath(
-                                side.getNamespace(), side
-                                        .getPath()
+                        side = BCLModels.material(Identifier.fromNamespaceAndPath(
+                                side.sprite().getNamespace(), side
+                                        .sprite().getPath()
                                         .replace("_path", "")
-                        );
+                        ));
 
                         // A terrain block's own "bottom" is its base block (e.g. end_stone), not a
                         // texture named after the terrain block itself - which doesn't exist on disk.

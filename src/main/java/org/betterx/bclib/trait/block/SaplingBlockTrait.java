@@ -90,7 +90,7 @@ public class SaplingBlockTrait extends BlockTraitImpl<Block, GenericBlockTrait> 
         super.configure(definition);
 
         definition.randomTicks()
-                  .addTags(BlockTags.SAPLINGS, CommonBlockTags.SAPLINGS)
+                  .addTags(CommonBlockTags.SAPLINGS)
                   .addItemTags(ItemTags.SAPLINGS, CommonItemTags.SAPLINGS);
 
         if (lightLevel > 0) {

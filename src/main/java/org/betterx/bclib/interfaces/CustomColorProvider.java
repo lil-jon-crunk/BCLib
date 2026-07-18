@@ -1,8 +1,8 @@
 package org.betterx.bclib.interfaces;
 
-import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.block.BlockTintSource;
 
 public interface CustomColorProvider {
-    BlockColor getProvider();
+    BlockTintSource getProvider();
 
 }

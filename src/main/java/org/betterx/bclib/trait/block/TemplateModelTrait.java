@@ -1,5 +1,6 @@
 package org.betterx.bclib.trait.block;
 
+import org.betterx.bclib.client.models.BCLModels;
 import org.betterx.wover.block.api.client.trait.BlockModelTrait;
 import org.betterx.wover.block.api.client.trait.ClientBlockTraits;
 import org.betterx.wover.core.api.ModCore;
@@ -11,10 +12,10 @@ import net.minecraft.client.data.models.blockstates.PropertyDispatch;
 import net.minecraft.client.data.models.model.ModelTemplate;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
-import net.minecraft.client.renderer.block.model.Variant;
-import net.minecraft.client.renderer.block.model.VariantMutator;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -50,7 +51,7 @@ public class TemplateModelTrait {
      * @param templateParent the shared ladder template model to parent the child model from
      * @return the model trait, or {@code null} outside of datagen
      */
-    public static BlockModelTrait ladder(ResourceLocation templateParent) {
+    public static BlockModelTrait ladder(Identifier templateParent) {
         return ModCore.isDatagen() ? Impl.ladder(templateParent) : null;
     }
 
@@ -65,7 +66,7 @@ public class TemplateModelTrait {
      *                        own {@code _side} texture); {@code false} maps every face to the block's own texture
      * @return the model trait, or {@code null} outside of datagen
      */
-    public static BlockModelTrait trapdoor(ResourceLocation templateParent, boolean withSide) {
+    public static BlockModelTrait trapdoor(Identifier templateParent, boolean withSide) {
         return ModCore.isDatagen() ? Impl.trapdoor(templateParent, withSide) : null;
     }
 
@@ -82,7 +83,7 @@ public class TemplateModelTrait {
      *                       texture); {@code false} when the template already declares {@code "particle": "#texture"}
      * @return the model trait, or {@code null} outside of datagen
      */
-    public static BlockModelTrait cube(ResourceLocation templateParent, boolean withParticle) {
+    public static BlockModelTrait cube(Identifier templateParent, boolean withParticle) {
         return ModCore.isDatagen() ? Impl.cube(templateParent, withParticle) : null;
     }
 
@@ -98,13 +99,13 @@ public class TemplateModelTrait {
      * @param templateParent the shared template model to parent the child model from
      * @return the model trait, or {@code null} outside of datagen
      */
-    public static BlockModelTrait randomYRotation(ResourceLocation templateParent) {
+    public static BlockModelTrait randomYRotation(Identifier templateParent) {
         return ModCore.isDatagen() ? Impl.randomYRotation(templateParent) : null;
     }
 
     @Environment(EnvType.CLIENT)
     private static class Impl {
-        private static BlockModelTrait cube(ResourceLocation templateParent, boolean withParticle) {
+        private static BlockModelTrait cube(Identifier templateParent, boolean withParticle) {
             return ClientBlockTraits.MODEL.with((key, block, generator) -> {
                 final var tex = TextureMapping.getBlockTexture(block);
                 final var mapping = new TextureMapping().put(TextureSlot.TEXTURE, tex);
@@ -125,7 +126,7 @@ public class TemplateModelTrait {
             });
         }
 
-        private static BlockModelTrait randomYRotation(ResourceLocation templateParent) {
+        private static BlockModelTrait randomYRotation(Identifier templateParent) {
             return ClientBlockTraits.MODEL.with((key, block, generator) -> {
                 final var tex = TextureMapping.getBlockTexture(block);
                 final var mapping = new TextureMapping().put(TextureSlot.TEXTURE, tex);
@@ -144,11 +145,11 @@ public class TemplateModelTrait {
 
                 // The inventory icon stays the hand-authored static flat item model (item/<name>), exactly as
                 // wover's externalModel() delegates it - these blocks ship a dedicated item texture.
-                generator.delegateItemModel(block, key.location().withPrefix("item/"));
+                generator.delegateItemModel(block, key.identifier().withPrefix("item/"));
             });
         }
 
-        private static BlockModelTrait ladder(ResourceLocation templateParent) {
+        private static BlockModelTrait ladder(Identifier templateParent) {
             return ClientBlockTraits.MODEL.with((key, block, generator) -> {
                 final var tex = TextureMapping.getBlockTexture(block);
                 final var mapping = new TextureMapping()
@@ -177,7 +178,7 @@ public class TemplateModelTrait {
             });
         }
 
-        private static BlockModelTrait trapdoor(ResourceLocation templateParent, boolean withSide) {
+        private static BlockModelTrait trapdoor(Identifier templateParent, boolean withSide) {
             return ClientBlockTraits.MODEL.with((key, block, generator) -> {
                 final var tex = TextureMapping.getBlockTexture(block);
                 final var mapping = new TextureMapping()
@@ -185,7 +186,7 @@ public class TemplateModelTrait {
                         .put(TextureSlot.TEXTURE, tex);
                 final TextureSlot[] slots;
                 if (withSide) {
-                    mapping.put(TextureSlot.SIDE, tex.withSuffix("_side"));
+                    mapping.put(TextureSlot.SIDE, BCLModels.withSuffix(tex, "_side"));
                     slots = new TextureSlot[]{TextureSlot.PARTICLE, TextureSlot.TEXTURE, TextureSlot.SIDE};
                 } else {
                     slots = new TextureSlot[]{TextureSlot.PARTICLE, TextureSlot.TEXTURE};

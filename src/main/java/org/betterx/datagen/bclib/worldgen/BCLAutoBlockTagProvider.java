@@ -16,12 +16,12 @@ import org.betterx.wover.tag.api.predefined.MineableTags;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
-import net.fabricmc.fabric.api.registry.FuelRegistryEvents;
+import net.fabricmc.fabric.api.registry.FuelValueEvents;
 
 import java.util.HashSet;
 import java.util.List;
@@ -227,7 +227,7 @@ public class BCLAutoBlockTagProvider extends WoverTagProvider.ForBlocks implemen
         }
 
         if (block instanceof BehaviourSaplingLike) {
-            context.add(block, CommonBlockTags.SAPLINGS, BlockTags.SAPLINGS);
+            context.add(block, CommonBlockTags.SAPLINGS);
         }
 
         if (block instanceof BehaviourClimable c) {
@@ -255,10 +255,10 @@ public class BCLAutoBlockTagProvider extends WoverTagProvider.ForBlocks implemen
         }
 
         if (block instanceof Fuel fl) {
-            FuelRegistryEvents.BUILD.register((builder, fuelContext) -> builder.add(block, fl.getFuelTime()));
+            FuelValueEvents.BUILD.register((builder, fuelContext) -> builder.add(block, fl.getFuelTime()));
         }
 
-        final ResourceLocation location = BuiltInRegistries.BLOCK.getKey(block);
+        final Identifier location = BuiltInRegistries.BLOCK.getKey(block);
         if (!location.getNamespace().equals("minecraft")) {
             if (!(block instanceof HasMinableBehaviour)
                     && !declaredTools.declaresTool(block)

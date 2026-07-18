@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.MapColor;
  */
 public abstract class BaseChainBlock extends ChainBlock implements RenderLayerProvider, DropSelfLootProvider<BaseChainBlock> {
     public BaseChainBlock(MapColor color) {
-        this(Properties.ofFullCopy(Blocks.CHAIN).mapColor(color));
+        this(Properties.ofFullCopy(Blocks.IRON_CHAIN).mapColor(color));
     }
 
     public BaseChainBlock(BlockBehaviour.Properties properties) {

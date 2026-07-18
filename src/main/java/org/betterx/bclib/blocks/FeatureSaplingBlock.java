@@ -45,7 +45,7 @@ public class FeatureSaplingBlock<F extends Feature<FC>, FC extends FeatureConfig
     public FeatureSaplingBlock(int light, FeatureSupplier<F, FC> featureSupplier) {
         this(
                 BehaviourBuilders.createPlant().randomTicks()
-                                 .noCollission()
+                                 .noCollision()
                                  .lightLevel(state -> light)
                                  .sound(SoundType.GRASS),
                 featureSupplier

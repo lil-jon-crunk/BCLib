@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import java.util.List;
@@ -81,20 +80,22 @@ public interface BonemealGrassLike extends BonemealableBlock {
             }
 
             if (currentState.isAir()) {
-                Holder<PlacedFeature> boneFeature;
                 if (canGrowFlower(random)) {
                     List<ConfiguredFeature<?, ?>> list = getFlowerFeatures();
                     if (list.isEmpty()) {
                         continue;
                     }
-
-                    boneFeature = ((RandomPatchConfiguration) list.get(0).config()).feature();
+                    list.get(random.nextInt(list.size()))
+                        .place(serverLevel, serverLevel.getChunkSource().getGenerator(), random, currentPos);
                 } else {
-                    boneFeature = getCoverFeature();
+                    getCoverFeature().value()
+                                     .place(
+                                             serverLevel,
+                                             serverLevel.getChunkSource().getGenerator(),
+                                             random,
+                                             currentPos
+                                     );
                 }
-
-                boneFeature.value()
-                           .place(serverLevel, serverLevel.getChunkSource().getGenerator(), random, currentPos);
             }
         }
 
