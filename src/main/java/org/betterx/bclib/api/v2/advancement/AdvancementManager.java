@@ -28,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -163,18 +164,20 @@ public class AdvancementManager {
         }
 
         public static Builder create(ItemLike icon, AdvancementType type) {
-            return create(new ItemStack(icon), type);
+            return create(new ItemStackTemplate(icon.asItem()), type);
         }
 
         public static Builder create(ItemStack icon, AdvancementType type) {
-            return create(
-                    icon, type, (displayBuilder) -> {
-                    }
-            );
+            return create(ItemStackTemplate.fromNonEmptyStack(icon), type);
+        }
+
+        public static Builder create(ItemStackTemplate icon, AdvancementType type) {
+            return create(icon, type, (displayBuilder) -> {
+            });
         }
 
         public static Builder create(Item icon, AdvancementType type, Consumer<DisplayBuilder> displayAdapter) {
-            return create(new ItemStack(icon), type, displayAdapter);
+            return create(new ItemStackTemplate(icon), type, displayAdapter);
         }
 
         public static Builder create(
@@ -182,9 +185,18 @@ public class AdvancementManager {
                 AdvancementType type,
                 Consumer<DisplayBuilder> displayAdapter
         ) {
-            var id = BuiltInRegistries.ITEM.getKey(icon.getItem());
+            return create(ItemStackTemplate.fromNonEmptyStack(icon), type, displayAdapter);
+        }
+
+        public static Builder create(
+                ItemStackTemplate icon,
+                AdvancementType type,
+                Consumer<DisplayBuilder> displayAdapter
+        ) {
+            final Item iconItem = icon.item().value();
+            var id = BuiltInRegistries.ITEM.getKey(iconItem);
             boolean canBuild = true;
-            if (id == null || icon.is(Items.AIR)) {
+            if (id == null || iconItem == Items.AIR) {
                 canBuild = false;
                 id = BuiltInRegistries.ITEM.getDefaultKey();
             }
@@ -228,7 +240,7 @@ public class AdvancementManager {
                 Component title,
                 Component description
         ) {
-            return startDisplay(new ItemStack(icon), title, description);
+            return startDisplay(new ItemStackTemplate(icon.asItem()), title, description);
         }
 
         public DisplayBuilder startDisplay(
@@ -236,10 +248,18 @@ public class AdvancementManager {
                 Component title,
                 Component description
         ) {
+            return startDisplay(ItemStackTemplate.fromNonEmptyStack(icon), title, description);
+        }
+
+        public DisplayBuilder startDisplay(
+                ItemStackTemplate icon,
+                Component title,
+                Component description
+        ) {
             if (icon == null) {
                 canBuild = false;
             } else {
-                var id = BuiltInRegistries.ITEM.getKey(icon.getItem());
+                var id = BuiltInRegistries.ITEM.getKey(icon.item().value());
                 if (id == null) {
                     canBuild = false;
                 }
@@ -434,11 +454,16 @@ public class AdvancementManager {
         }
 
         public DisplayBuilder icon(ItemLike value) {
-            display.icon = new ItemStack(value);
+            display.icon = new ItemStackTemplate(value.asItem());
             return this;
         }
 
         public DisplayBuilder icon(ItemStack value) {
+            display.icon = ItemStackTemplate.fromNonEmptyStack(value);
+            return this;
+        }
+
+        public DisplayBuilder icon(ItemStackTemplate value) {
             display.icon = value;
             return this;
         }

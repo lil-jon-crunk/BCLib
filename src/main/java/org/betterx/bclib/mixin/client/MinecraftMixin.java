@@ -4,8 +4,12 @@ import org.betterx.bclib.interfaces.CustomColorProvider;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.main.GameConfig;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +30,17 @@ public abstract class MinecraftMixin {
     private void bclib_onMCInit(GameConfig args, CallbackInfo info) {
         BuiltInRegistries.BLOCK.forEach(block -> {
             if (block instanceof CustomColorProvider provider) {
-                blockColors.register(List.of(provider.getProvider()), block);
+                blockColors.register(List.of(new BlockTintSource() {
+                    @Override
+                    public int color(BlockState state) {
+                        return provider.getColor(state, null, null);
+                    }
+
+                    @Override
+                    public int colorInWorld(BlockState state, BlockAndTintGetter world, BlockPos pos) {
+                        return provider.getColor(state, world, pos);
+                    }
+                }), block);
             }
         });
     }

@@ -5,14 +5,13 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 class Display {
-    ItemStack icon;
+    ItemStackTemplate icon;
     Component title;
     net.minecraft.network.chat.Component description;
     @Nullable Identifier background;
@@ -38,7 +37,7 @@ class Display {
 
     DisplayInfo build() {
         return new DisplayInfo(
-                ItemStackTemplate.fromNonEmptyStack(icon), title, description,
+                icon, title, description,
                 background == null ? Optional.empty() : Optional.of(new ClientAsset.ResourceTexture(background)),
                 frame, showToast, announceChat, hidden
         );

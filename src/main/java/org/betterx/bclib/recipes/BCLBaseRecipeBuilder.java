@@ -10,11 +10,12 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
 import net.minecraft.data.recipes.RecipeBuilder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -40,10 +41,14 @@ public abstract class BCLBaseRecipeBuilder<I extends BaseRecipeBuilder<I>, R ext
             @NotNull ItemLike output,
             boolean dualInput
     ) {
-        this(id, new ItemStack(output, 1), dualInput);
+        this(id, new ItemStackTemplate(output.asItem()), dualInput);
     }
 
-    protected BCLBaseRecipeBuilder(@NotNull Identifier id, @NotNull ItemStack output, boolean dualInput) {
+    protected BCLBaseRecipeBuilder(
+            @NotNull Identifier id,
+            @NotNull ItemStackTemplate output,
+            boolean dualInput
+    ) {
         super(id, output);
         this.advancement = Advancement.Builder.advancement();
         this.dualInput = dualInput;
@@ -72,8 +77,14 @@ public abstract class BCLBaseRecipeBuilder<I extends BaseRecipeBuilder<I>, R ext
         setupAdvancementForResult();
         final AdvancementHolder advancementHolder = advancement.build(createAdvancementId());
 
-        if (this.outputTagConsumer != null)
-            CustomData.update(BCLDataComponents.ANVIL_ENTITY_DATA, this.output, this.outputTagConsumer);
+        if (this.outputTagConsumer != null) {
+            CompoundTag outputTag = new CompoundTag();
+            this.outputTagConsumer.accept(outputTag);
+            DataComponentPatch components = DataComponentPatch.builder()
+                    .set(BCLDataComponents.ANVIL_ENTITY_DATA, CustomData.of(outputTag))
+                    .build();
+            this.output = new ItemStackTemplate(this.output.item(), this.output.count(), components);
+        }
 
         final R recipe = createRecipe(ctx);
         ctx.recipeOutput().accept(key, recipe, advancementHolder);

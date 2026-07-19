@@ -77,7 +77,8 @@ public class LeavesBlockTrait extends BlockTraitImpl<Block, GenericBlockTrait> {
             boolean generateModel
     ) {
         return Combiner.of(
-                PlantBlockTrait.withColor(color),
+                // Leaves use the plant runtime trait, but must retain full block collision.
+                PlantBlockTrait.withColor(color, true),
                 new LeavesBlockTrait(lightLevel, wet),
                 BlockTraits.MINEABLE_WITH.needsShears(),
                 saplingDropChance < 0

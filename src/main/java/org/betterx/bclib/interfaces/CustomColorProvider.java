@@ -1,8 +1,12 @@
 package org.betterx.bclib.interfaces;
 
-import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+
+import org.jetbrains.annotations.Nullable;
 
 public interface CustomColorProvider {
-    BlockTintSource getProvider();
+    int getColor(BlockState state, @Nullable BlockGetter world, @Nullable BlockPos pos);
 
 }

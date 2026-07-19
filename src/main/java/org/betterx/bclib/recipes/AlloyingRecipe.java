@@ -3,7 +3,6 @@ package org.betterx.bclib.recipes;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.interfaces.AlloyingRecipeWorkstation;
 import org.betterx.bclib.interfaces.UnknownReceipBookCategory;
-import org.betterx.bclib.util.ItemStackCodec;
 import org.betterx.wover.item.api.ItemStackHelper;
 import org.betterx.wover.recipe.api.BaseRecipeBuilder;
 import org.betterx.wover.recipe.api.BaseUnlockableRecipeBuilder;
@@ -20,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -47,7 +47,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
     protected final RecipeType<? extends Recipe<AlloyingRecipeInput>> type;
     protected final Ingredient primaryInput;
     protected final Ingredient secondaryInput;
-    protected final ItemStack output;
+    protected final ItemStackTemplate output;
     protected final String group;
     protected final float experience;
     protected final int smeltTime;
@@ -56,7 +56,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
     private AlloyingRecipe(
             List<Ingredient> inputs,
             Optional<String> group,
-            ItemStack output,
+            ItemStackTemplate output,
             float experience,
             int smeltTime
     ) {
@@ -74,14 +74,14 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
             @NotNull String group,
             Ingredient primaryInput,
             Ingredient secondaryInput,
-            ItemStack output,
+            ItemStackTemplate output,
             float experience,
             int smeltTime
     ) {
         this.group = group;
         this.primaryInput = primaryInput;
         this.secondaryInput = secondaryInput;
-        this.output = ItemStackHelper.callItemStackSetupIfPossible(output);
+        this.output = output;
         this.experience = experience;
         this.smeltTime = smeltTime;
         this.type = TYPE;
@@ -112,7 +112,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
 
     @Override
     public @NotNull ItemStack assemble(AlloyingRecipeInput recipeInput) {
-        return this.output.copy();
+        return ItemStackHelper.callItemStackSetupIfPossible(this.output.create());
     }
 
     @Override
@@ -243,7 +243,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
                             .forGetter(recipe -> recipe.group == null || recipe.group.isEmpty()
                                     ? Optional.empty()
                                     : Optional.of(recipe.group)),
-                ItemStackCodec.CODEC_ITEM_STACK_WITH_NBT.fieldOf("result").forGetter(recipe -> recipe.output),
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
                 Codec.FLOAT.optionalFieldOf("experience", 0f).forGetter(recipe -> recipe.experience),
                 Codec.INT.optionalFieldOf("smelttime", 350).forGetter(recipe -> recipe.smeltTime)
         ).apply(instance, AlloyingRecipe::new));
@@ -256,7 +256,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
             String group = packetBuffer.readUtf();
             Ingredient primary = Ingredient.CONTENTS_STREAM_CODEC.decode(packetBuffer);
             Ingredient secondary = Ingredient.CONTENTS_STREAM_CODEC.decode(packetBuffer);
-            ItemStack output = ItemStack.STREAM_CODEC.decode(packetBuffer);
+            ItemStackTemplate output = ItemStackTemplate.STREAM_CODEC.decode(packetBuffer);
             float experience = packetBuffer.readFloat();
             int smeltTime = packetBuffer.readVarInt();
 
@@ -268,7 +268,7 @@ public class AlloyingRecipe implements Recipe<AlloyingRecipeInput>, UnknownRecei
             packetBuffer.writeUtf(recipe.group);
             Ingredient.CONTENTS_STREAM_CODEC.encode(packetBuffer, recipe.primaryInput);
             Ingredient.CONTENTS_STREAM_CODEC.encode(packetBuffer, recipe.secondaryInput);
-            ItemStack.STREAM_CODEC.encode(packetBuffer, recipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(packetBuffer, recipe.output);
             packetBuffer.writeFloat(recipe.experience);
             packetBuffer.writeVarInt(recipe.smeltTime);
         }

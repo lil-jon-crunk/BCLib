@@ -2,7 +2,6 @@ package org.betterx.bclib.recipes;
 
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.interfaces.UnknownReceipBookCategory;
-import org.betterx.bclib.util.ItemStackCodec;
 import org.betterx.wover.item.api.ItemStackHelper;
 import org.betterx.wover.recipe.api.BaseRecipeBuilder;
 import org.betterx.wover.recipe.api.BaseUnlockableRecipeBuilder;
@@ -29,6 +28,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -56,7 +56,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
     }
 
     private final Ingredient input;
-    private final ItemStack output;
+    private final ItemStackTemplate output;
     private final int damage;
     private final TagKey<Item> allowedTools;
     private final int anvilLevel;
@@ -65,14 +65,14 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
 
     public AnvilRecipe(
             Ingredient input,
-            ItemStack output,
+            ItemStackTemplate output,
             int inputCount,
             TagKey<Item> allowedTools,
             int anvilLevel,
             int damage
     ) {
         this.input = input;
-        this.output = ItemStackHelper.callItemStackSetupIfPossible(output);
+        this.output = output;
         this.allowedTools = allowedTools;
         this.anvilLevel = anvilLevel;
         this.inputCount = inputCount;
@@ -97,7 +97,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
 
     @Override
     public @NotNull ItemStack assemble(AnvilRecipeInput recipeInput) {
-        return this.output.copy();
+        return ItemStackHelper.callItemStackSetupIfPossible(this.output.create());
     }
 
     public static Iterable<Holder<Item>> getAllHammers() {
@@ -353,7 +353,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
     public static class Serializer {
         public static MapCodec<AnvilRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(recipe -> recipe.input),
-                ItemStackCodec.CODEC_ITEM_STACK_WITH_NBT.fieldOf("result").forGetter(recipe -> recipe.output),
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.output),
                 Codec.INT.optionalFieldOf("inputCount", 1).forGetter(recipe -> recipe.inputCount),
                 TagKey
                         .codec(Registries.ITEM)
@@ -371,7 +371,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
 
         public static AnvilRecipe fromNetwork(RegistryFriendlyByteBuf packetBuffer) {
             Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(packetBuffer);
-            ItemStack output = ItemStack.STREAM_CODEC.decode(packetBuffer);
+            ItemStackTemplate output = ItemStackTemplate.STREAM_CODEC.decode(packetBuffer);
             int inputCount = packetBuffer.readVarInt();
             TagKey<Item> allowedTools = ITEM_TAG_STREAM_CODEC.decode(packetBuffer);
             int anvilLevel = packetBuffer.readVarInt();
@@ -382,7 +382,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeInput>, UnknownReceipBookC
 
         public static void toNetwork(RegistryFriendlyByteBuf packetBuffer, AnvilRecipe recipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(packetBuffer, recipe.input);
-            ItemStack.STREAM_CODEC.encode(packetBuffer, recipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(packetBuffer, recipe.output);
             packetBuffer.writeVarInt(recipe.inputCount);
             ITEM_TAG_STREAM_CODEC.encode(packetBuffer, recipe.allowedTools);
             packetBuffer.writeVarInt(recipe.anvilLevel);

@@ -27,7 +27,10 @@ public abstract class RecipeManagerMixin {
             argsOnly = true
     )
     private RecipeMap bcl_interceptApply(
-            RecipeMap recipeMap, ResourceManager resourceManager, ProfilerFiller profilerFiller
+            RecipeMap recipeMap,
+            RecipeMap originalRecipeMap,
+            ResourceManager resourceManager,
+            ProfilerFiller profilerFiller
     ) {
         return BCLRecipeManager.removeDisabledRecipes(resourceManager, recipeMap);
     }

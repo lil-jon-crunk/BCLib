@@ -12,7 +12,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
+
+import java.nio.file.Files;
 
 public class LevelGenEvents {
     public static void setupWorld() {
@@ -34,7 +37,10 @@ public class LevelGenEvents {
     }
 
     private static void patchExistingWorldOnServer(LevelStorageSource.LevelStorageAccess storageAccess) {
-        if (ModCore.isServer()) {
+        // WORLD_FOLDER_READY also fires for a brand-new folder before vanilla has written level.dat.
+        // DataFixerAPI is only for existing worlds; trying to patch the empty folder reports a false
+        // migration failure and can leave the new-world setup in a partially initialized state.
+        if (ModCore.isServer() && Files.exists(storageAccess.getLevelPath(LevelResource.LEVEL_DATA_FILE))) {
             DataFixerAPI.fixData(
                     storageAccess, false, (b) -> {
                     }
